@@ -1,0 +1,104 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "aktero",
+  "colors": {
+    "primary": "#ff5a1f",
+    "light": "#ff5a1f",
+    "dark": "#ff5a1f"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg",
+    "href": "https://aktero.at"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Status",
+        "href": "https://status.aktero.at"
+      },
+      {
+        "label": "Support",
+        "href": "mailto:hello@aktero.at"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Zur Web-App",
+      "href": "https://app.aktero.at"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Hilfe & Einrichtung",
+        "groups": [
+          {
+            "group": "Erste Schritte",
+            "pages": [
+              "hilfe/schnellstart",
+              "hilfe/installation",
+              "hilfe/ki-werkzeuge"
+            ]
+          },
+          {
+            "group": "Kanzlei & Datenschutz",
+            "pages": [
+              "hilfe/team-und-rechte",
+              "hilfe/sicherheit"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "MCP-Server",
+        "groups": [
+          {
+            "group": "Model Context Protocol",
+            "pages": [
+              "mcp/uebersicht",
+              "mcp/roadmap"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "REST-API",
+        "groups": [
+          {
+            "group": "Grundlagen",
+            "pages": [
+              "api-reference/einfuehrung"
+            ]
+          },
+          {
+            "group": "Endpunkte",
+            "openapi": "openapi.json"
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "aktero",
+        "items": [
+          { "label": "Website", "href": "https://aktero.at" },
+          { "label": "Web-App", "href": "https://app.aktero.at" },
+          { "label": "Sicherheit", "href": "https://aktero.at/sicherheit" }
+        ]
+      },
+      {
+        "header": "Rechtliches",
+        "items": [
+          { "label": "Impressum", "href": "https://aktero.at/impressum" },
+          { "label": "Datenschutz", "href": "https://aktero.at/datenschutz" },
+          { "label": "AVV", "href": "https://aktero.at/avv" }
+        ]
+      }
+    ]
+  }
+}

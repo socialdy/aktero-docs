@@ -1,0 +1,30 @@
+---
+title: "MCP-Server"
+description: "BMD NTCS in Claude, ChatGPT und Copilot."
+---
+
+Der MCP-Server liegt unter:
+
+```
+https://api.aktero.at/mcp
+```
+
+Er spricht Streamable HTTP und meldet sich über OAuth an. Beim ersten Verbinden öffnet sich app.aktero.at, die Person meldet sich an und gibt das Werkzeug für ihre Kanzlei frei.
+
+## Werkzeuge
+
+| Werkzeug | Was es liefert |
+|---|---|
+| `liste_klienten` | Klienten mit Nummer, Name und Wirtschaftsjahr |
+| `saldenliste` | Saldenliste eines Klienten für einen Zeitraum |
+| `offene_posten` | Offene Forderungen und Verbindlichkeiten zu einem Stichtag |
+
+Alle Werkzeuge lesen nur. Schreiben in BMD NTCS geht nicht.
+
+## Claude
+
+In Claude unter Einstellungen, Konnektoren, „Benutzerdefinierten Konnektor hinzufügen“ die Adresse oben eintragen.
+
+## ChatGPT und Copilot
+
+Beide können MCP-Server mit OAuth einbinden. Die genauen Schritte hängen vom Plan Ihrer Organisation ab. Ich helfe gern beim Einrichten.

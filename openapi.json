@@ -1,0 +1,277 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "aktero REST-API für BMD NTCS",
+    "version": "1.0.0",
+    "description": "Rein lesende REST-API für BMD NTCS. Alle Abfragen laufen über das aktero Gateway in Wien (Österreich), ohne offenen Firewall-Port am Kanzleiserver. Buchhaltungsdaten werden bei aktero nicht dauerhaft gespeichert. aktero ist ein eigenständiges Produkt und steht in keiner Verbindung zur BMD Systemhaus GesmbH."
+  },
+  "servers": [
+    {
+      "url": "https://api.aktero.at",
+      "description": "Produktion (Wien, Österreich)"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Persönlicher API-Schlüssel aus https://app.aktero.at/apps (Prefix akt_) oder OAuth-2.1-Access-Token."
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "description": "Fehlerantwort im Format RFC 9457 (application/problem+json).",
+        "required": ["type", "title", "status", "detail"],
+        "properties": {
+          "type": { "type": "string", "example": "https://aktero.at/probleme/nicht-freigegeben" },
+          "title": { "type": "string", "example": "Nicht freigegeben" },
+          "status": { "type": "integer", "example": 403 },
+          "detail": { "type": "string", "example": "Diese Abfrage ist für die Freigabe nicht freigegeben." }
+        }
+      },
+      "Connection": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "example": "con_ah595maf6uxvh9mn" },
+          "source": { "type": "string", "example": "bmd-ntcs" },
+          "online": { "type": "boolean", "example": true }
+        }
+      },
+      "Client": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "string", "example": "10001" },
+          "name": { "type": "string", "example": "Muster Bau GmbH" },
+          "fiscalYear": { "type": "integer", "example": 2026 }
+        }
+      },
+      "BalanceLine": {
+        "type": "object",
+        "properties": {
+          "account": { "type": "string", "example": "4000" },
+          "label": { "type": "string", "example": "Umsatzerlöse" },
+          "debit": { "type": "number", "example": 0 },
+          "credit": { "type": "number", "example": 148200.5 },
+          "balance": { "type": "number", "example": -148200.5 }
+        }
+      },
+      "OpenItem": {
+        "type": "object",
+        "properties": {
+          "documentNumber": { "type": "string", "example": "AR-2026-418" },
+          "partner": { "type": "string", "example": "Muster Hotel GmbH" },
+          "type": { "type": "string", "enum": ["receivable", "payable"], "example": "receivable" },
+          "dueDate": { "type": "string", "format": "date", "example": "2026-10-15" },
+          "overdueDays": { "type": "integer", "example": 42 },
+          "amount": { "type": "number", "example": 2480.0 }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/connections": {
+      "get": {
+        "operationId": "listConnections",
+        "summary": "Anschlüsse abrufen",
+        "description": "Liefert den für diesen Zugang freigegebenen Kanzleianschluss inklusive aktuellem Verbindungsstatus.",
+        "responses": {
+          "200": {
+            "description": "Liste der freigegebenen Anschlüsse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "connections": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Connection" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Ungültiger oder abgelaufener Schlüssel",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          }
+        }
+      }
+    },
+    "/v1/connections/{connection}/clients": {
+      "get": {
+        "operationId": "listClients",
+        "summary": "Klienten auflisten",
+        "description": "Liest freigegebene Klientenstammdaten (Nummer, Name und Wirtschaftsjahr) rein lesend aus BMD NTCS. Bei aktiver Pseudonymisierung werden Namen bereits am Kanzleiserver durch Kürzel ersetzt.",
+        "parameters": [
+          {
+            "name": "connection",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "con_ah595maf6uxvh9mn" },
+            "description": "Anschluss-ID aus GET /v1/connections oder der Web-App."
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "maxLength": 100 },
+            "description": "Optionaler Suchbegriff nach Klientenname oder Nummer."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Klientenliste",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "clients": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Client" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Endpunkt für diese Freigabe oder Person nicht freigegeben",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
+          "429": {
+            "description": "Rate-Limit von 60 Abfragen pro Minute und Kanzlei überschritten",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          }
+        }
+      }
+    },
+    "/v1/connections/{connection}/clients/{client}/balances": {
+      "get": {
+        "operationId": "getBalances",
+        "summary": "Saldenliste lesen",
+        "description": "Liefert die Saldenliste eines Klienten für einen Zeitraum, je Konto mit Soll, Haben und Saldo. Benötigt den freigegebenen Endpunkt balances.get.",
+        "parameters": [
+          {
+            "name": "connection",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "con_ah595maf6uxvh9mn" }
+          },
+          {
+            "name": "client",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[0-9]{1,8}$", "example": "10001" },
+            "description": "Klientennummer in BMD NTCS (1 bis 8 Ziffern)."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date", "example": "2026-01-01" },
+            "description": "Startdatum im Format JJJJ-MM-TT."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string", "format": "date", "example": "2026-10-31" },
+            "description": "Enddatum im Format JJJJ-MM-TT."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saldenliste je Konto",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "client": { "type": "string", "example": "10001" },
+                    "from": { "type": "string", "format": "date", "example": "2026-01-01" },
+                    "to": { "type": "string", "format": "date", "example": "2026-10-31" },
+                    "lines": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/BalanceLine" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Klient oder Endpunkt balances.get nicht freigegeben",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          }
+        }
+      }
+    },
+    "/v1/connections/{connection}/clients/{client}/open-items": {
+      "get": {
+        "operationId": "listOpenItems",
+        "summary": "Offene Posten lesen",
+        "description": "Liefert offene Forderungen und Verbindlichkeiten eines Klienten zu einem Stichtag, optional gefiltert nach Überfälligkeit in Tagen.",
+        "parameters": [
+          {
+            "name": "connection",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "con_ah595maf6uxvh9mn" }
+          },
+          {
+            "name": "client",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[0-9]{1,8}$", "example": "10001" }
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "date", "example": "2026-11-30" },
+            "description": "Optionaler Stichtag (JJJJ-MM-TT). Leer bedeutet heute."
+          },
+          {
+            "name": "olderThanDays",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 0, "maximum": 3650, "example": 30 },
+            "description": "Nur Posten anzeigen, die mindestens X Tage überfällig sind."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liste der offenen Posten",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "client": { "type": "string", "example": "10001" },
+                    "items": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/OpenItem" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Klient oder Endpunkt open_items.list nicht freigegeben",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          }
+        }
+      }
+    }
+  }
+}

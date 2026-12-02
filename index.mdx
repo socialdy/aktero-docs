@@ -1,0 +1,31 @@
+---
+title: "Überblick"
+description: "Lesender Zugriff auf BMD NTCS für Software, die Steuerkanzleien nutzen."
+---
+
+Mit der aktero API liest Ihre Anwendung Daten aus BMD NTCS einer Steuerkanzlei: Klienten, Saldenliste und offene Posten. Nur lesend, nur mit Freigabe der Kanzlei.
+
+## So läuft es
+
+1. Die Kanzlei installiert den aktero Server neben ihrem BMD NTCS und verbindet ihn mit app.aktero.at.
+2. Die Kanzlei gibt Ihre Anwendung frei oder erzeugt einen API-Schlüssel für Sie.
+3. Ihre Anwendung fragt über `https://api.aktero.at` ab. Jede Abfrage steht im Protokoll der Kanzlei.
+
+Die Kanzlei kann den Zugriff jederzeit widerrufen. Buchhaltungsdaten werden bei aktero nicht gespeichert, sie gehen nur durch.
+
+## Zwei Wege
+
+<CardGroup cols={2}>
+  <Card title="REST" icon="code" href="/schnellstart">
+    Für Ihre eigene Software. JSON über HTTPS, Schlüssel im Header.
+  </Card>
+  <Card title="MCP" icon="message-bot" href="/mcp">
+    Für KI-Werkzeuge wie Claude, ChatGPT und Copilot.
+  </Card>
+</CardGroup>
+
+Beide Wege bieten dieselben Abfragen. Im MCP-Server heißen sie Werkzeuge, in der REST-API Endpunkte.
+
+## Testzugang
+
+Sie bekommen einen Testzugang mit erfundenen Daten. Schreiben Sie mir über [aktero.at/softwareanbieter](https://aktero.at/softwareanbieter).

@@ -1,0 +1,28 @@
+---
+title: "Roadmap & geplante Endpunkte"
+description: "Ausblick auf kommende rein lesende BMD-NTCS-Endpunkte, Token-effizienten Code Mode und zukünftige BMD-Schnittstellen."
+---
+
+aktero wächst schrittweise gemeinsam mit Pilotkanzleien und Kanzlei-IT-Partnern. Alle neuen lesenden Standard-Abfragen stehen bestehenden Kanzleien ohne Umbau am bestehenden Setup zur Verfügung.
+
+<Warning>
+  Diese Seite beschreibt geplante Erweiterungen. Produktiv verfügbar sind derzeit die unter [MCP-Server Übersicht](/mcp/uebersicht) und in der [REST-API](/api-reference/einfuehrung) dokumentierten Endpunkte.
+</Warning>
+
+## Geplante lesende Endpunkte (Phase 2)
+
+| Geplanter Endpunkt | Anwendungsfall in der Kanzlei | Status |
+|---|---|---|
+| **Buchungsjournal je Zeitraum** (`journal.list`) | Detailprüfung einzelner Konten und Belegnummern bei Rückfragen und Vorprüfungen | Geplant |
+| **Kontenplan & Kontenblatt** (`accounts.list`) | Strukturierte Auswertung nach österreichischem Einheitskontenrahmen | Geplant |
+| **UVA-Übersicht & Kennzahlen** (`vat.summary`) | Monatliche Vorprüfung vor Abgabe, Vergleich zum Vormonat und Vorjahr | Geplant |
+| **Dokumenten-Metadaten** (`documents.meta`) | Belegstatus und fehlende Unterlagen ohne Übertragung kompletter Mandantenakten in fremde Clouds | Geplant |
+| **Controlling & Leistungserfassung** (`controlling.summary`) | Mandantenprofitabilität und interne Dashboards (z. B. Power BI über REST-API) | In Evaluierung |
+
+## Token-Effizienz für große Auswertungen
+
+Für Kanzleien mit umfangreichen Buchhaltungsdaten arbeiten wir an einer serverseitigen Vor-Aggregation und einem isolierten Ausführungsmodus direkt auf unseren Servern in Wien, sodass KI-Assistenten nur kompakte, exakt berechnete Ergebnisse statt tausender Rohzeilen erhalten.
+
+## Zukunftssicherheit bei offiziellen BMD-APIs
+
+Sobald BMD zukünftig offizielle programmatische Schnittstellen breit verfügbar macht, wird der lokale aktero-Dienst am Kanzleiserver einfach um einen entsprechenden Adapter erweitert. Für Ihre verbundenen KI-Werkzeuge (Langdock, Copilot, Claude, n8n), Ihre Berechtigungen und Ihr Aktivitätsprotokoll ändert sich dadurch nichts.

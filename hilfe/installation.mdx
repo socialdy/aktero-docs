@@ -1,0 +1,38 @@
+---
+title: "Server-Installation (Kanzlei-IT)"
+description: "Technische Voraussetzungen, Firewall-Regeln, SQL-Lesekonto und Einrichtung des aktero Windows-Dienstes am BMD-Server."
+---
+
+Der aktero-Dienst läuft als schlanker Windows-Dienst (`NT SERVICE\aktero`) auf Ihrem bestehenden Server mit BMD NTCS. An Ihrer BMD-Installation selbst muss nichts verändert werden.
+
+## Netzwerksicherheit auf einen Blick
+
+- **Kein offener Port in der Firewall:** Der Dienst baut die verschlüsselte Verbindung selbst ausgehend auf.
+- **Kein VPN von außen:** Nur ausgehendes HTTPS (TLS 1.3 / WebSocket) auf **Port 443** zu `api.aktero.at`.
+- **Schlüsselmaterial lokal geschützt:** Der private Geräteschlüssel liegt im Windows-Schlüsselspeicher (TPM oder DPAPI) und verlässt den Server nie.
+- **Kein Administrator-Konto im Betrieb:** Der Dienst läuft nach der Installation mit minimalen Rechten.
+
+## Voraussetzungen
+
+1. Windows Server mit Netzwerkzugriff auf die BMD-NTCS-Datenbank (SQL Server oder Oracle).
+2. Ein eigenes **SQL-Lesekonto** ausschließlich mit Leserechten auf die benötigten Buchhaltungs-Views (Klienten, Salden, Offene Posten). Lohn- und Personaldaten werden bewusst nicht abgefragt.
+3. Ausgehender Zugriff über Port 443 zu `https://api.aktero.at`.
+4. Ein gültiger **Einmalcode** aus [app.aktero.at/server](https://app.aktero.at/server).
+
+## Ablauf der Einrichtung
+
+<Steps>
+  <Step title="Einmalcode erstellen">
+    Unter **Server** in der Web-App klicken Sie auf **Einmalcode erzeugen**. Standardmäßig gilt der Code einmalig für 24 Stunden (für Softwareverteilung optional 7 Tage).
+  </Step>
+  <Step title="Setup am Server ausführen">
+    Starten Sie das signierte MSI-Paket auf dem Kanzleiserver, tragen Sie die Verbindungsdaten des SQL-Lesekontos sowie den Einmalcode ein. Der Dienst führt automatisch einen Verbindungstest durch.
+  </Step>
+  <Step title="Freigabe durch die Kanzleileitung">
+    Meldet ein IT-Betreuer den Server an, erscheint dieser in der Web-App zunächst im Status **Wartet auf Freigabe**. Erst nachdem die Kanzleileitung den Server aktiv bestätigt, werden Abfragen durchgeleitet.
+  </Step>
+</Steps>
+
+## Bei Störungen
+
+Überprüfen Sie den aktuellen Status des Gateways unter [status.aktero.at](https://status.aktero.at) oder den Verbindungsstatus in der Web-App unter **Server**. Bei Fragen erreichen Sie uns direkt unter `hello@aktero.at`.

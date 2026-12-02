@@ -1,0 +1,42 @@
+---
+title: "Schnellstart"
+description: "Die erste Abfrage in drei Schritten."
+---
+
+## 1. Schlüssel
+
+Die Kanzlei erzeugt unter app.aktero.at einen API-Schlüssel für Ihre Anwendung. Er beginnt mit `akt_` und wird nur einmal angezeigt. Für den Testzugang bekommen Sie ihn von mir.
+
+## 2. Anschluss finden
+
+Ein Schlüssel gilt für den Anschluss einer Kanzlei. Fragen Sie zuerst ab, welcher das ist und ob der Server der Kanzlei gerade verbunden ist.
+
+```bash
+curl https://api.aktero.at/v1/connections \
+  -H "Authorization: Bearer akt_..."
+```
+
+```json
+{ "connections": [{ "id": "c_7f3k", "source": "bmd-ntcs", "online": true }] }
+```
+
+## 3. Daten lesen
+
+Mit der ID des Anschlusses lesen Sie Klienten, Saldenliste und offene Posten.
+
+```bash
+curl "https://api.aktero.at/v1/connections/c_7f3k/clients?search=Gruber" \
+  -H "Authorization: Bearer akt_..."
+```
+
+```json
+{ "clients": [{ "number": "1042", "name": "Gruber Installationen GmbH", "fiscalYear": 2026 }] }
+```
+
+Alle Endpunkte mit Parametern und Beispielen stehen links unter API-Referenz.
+
+## Formate
+
+- Beträge sind Zahlen in Euro mit zwei Nachkommastellen.
+- Ein Datum hat die Form `JJJJ-MM-TT`.
+- Eine Antwort hat höchstens 5000 Zeilen.

@@ -1,0 +1,34 @@
+---
+title: "Authentifizierung"
+description: "API-Schlüssel und OAuth."
+---
+
+## API-Schlüssel
+
+Für eigene Programme erzeugt die Kanzlei unter app.aktero.at einen Schlüssel. Sie senden ihn bei jeder Abfrage im Header:
+
+```http
+Authorization: Bearer akt_...
+```
+
+- Der Schlüssel gilt für genau eine Kanzlei und läuft nicht ab.
+- aktero speichert nur einen Hash, kann ihn also nicht noch einmal anzeigen.
+- Die Kanzlei kann ihn jederzeit widerrufen. Danach antwortet die API mit `401`.
+
+Behandeln Sie den Schlüssel wie ein Passwort. Er gehört nicht in den Browser, nicht in eine App auf dem Handy und nicht in ein Repository.
+
+## OAuth
+
+KI-Werkzeuge und Anwendungen, die mehrere Kanzleien bedienen, melden sich über OAuth 2.1 mit PKCE an. Eine Person der Kanzlei meldet sich bei app.aktero.at an und gibt Ihre Anwendung frei. Ihre Anwendung bekommt dann ein Zugriffstoken für diese Kanzlei.
+
+Die Daten für die Anmeldung findet Ihre Anwendung automatisch:
+
+```
+https://api.aktero.at/.well-known/oauth-protected-resource
+```
+
+Für eine eigene OAuth-Anwendung mit festem Namen und Logo schreiben Sie mir.
+
+## Wer darf was
+
+Die Kanzlei entscheidet. Sie sieht im Protokoll jede Abfrage mit Zeitpunkt, Anwendung und Klient. IT-Betreuer der Kanzlei haben keinen Zugriff auf Daten aus BMD NTCS.

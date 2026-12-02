@@ -1,0 +1,44 @@
+---
+title: "Schnellstart"
+description: "Wie Ihre Steuerkanzlei BMD NTCS in vier Schritten sicher mit Langdock, Microsoft Copilot, Claude und n8n verbindet."
+---
+
+aktero ist der rein lesende MCP-Server und die REST-API für BMD NTCS. Ein kleiner Windows-Dienst läuft direkt neben BMD auf Ihrem Kanzleiserver, verbindet sich ausschließlich ausgehend über Port 443 mit dem aktero Gateway in Wien und liefert freigegebene Auswertungen direkt in Ihre KI-Werkzeuge oder eigene Software.
+
+<Info>
+  aktero ist ein eigenständiges Produkt und steht in keiner Verbindung zur BMD Systemhaus GesmbH. Buchhaltungsdaten werden bei aktero nicht dauerhaft gespeichert.
+</Info>
+
+## In vier Schritten startklar
+
+<Steps>
+  <Step title="Kanzleikonto anlegen">
+    Registrieren Sie Ihre Kanzlei unter [app.aktero.at](https://app.aktero.at), hinterlegen Sie Ihre Kanzleidaten und bestätigen Sie AGB, AVV (Art. 28 DSGVO) und die Verschwiegenheitserklärung (§ 80 WTBG 2017).
+  </Step>
+  <Step title="IT-Betreuer einladen und Einmalcode erzeugen">
+    Unter **Team** können Sie Ihren IT-Betreuer kostenlos einladen. IT-Betreuer richten den Server ein und haben keinen Zugriff auf Mandantendaten. Unter **Server** erzeugen Sie einen Einmalcode für die Kopplung.
+  </Step>
+  <Step title="Dienst am Kanzleiserver installieren">
+    Ihr IT-Betreuer führt das MSI-Setup auf dem Server mit BMD NTCS aus, hinterlegt das eingeschränkte SQL-Lesekonto und gibt den Einmalcode ein. Details finden Sie unter [Server-Installation](/hilfe/installation).
+  </Step>
+  <Step title="KI-Werkzeug oder REST-API verbinden">
+    Tragen Sie `https://api.aktero.at/mcp` in Langdock, Microsoft Copilot Studio, Claude oder n8n ein, melden Sie sich per OAuth 2.1 an und wählen Sie aus, welche Endpunkte und Klienten freigegeben werden.
+  </Step>
+</Steps>
+
+## Nächste Schritte
+
+<CardGroup cols={2}>
+  <Card title="Server-Installation" icon="server" href="/hilfe/installation">
+    Anleitung für die Kanzlei-IT: Port 443 ausgehend, SQL-Lesekonto und Freigabe.
+  </Card>
+  <Card title="KI-Werkzeuge verbinden" icon="plug" href="/hilfe/ki-werkzeuge">
+    Schritt-für-Schritt-Anleitung für Langdock, Copilot Studio, Claude und n8n.
+  </Card>
+  <Card title="Team & Endpunkt-Rechte" icon="shield-check" href="/hilfe/team-und-rechte">
+    Steuern Sie je Mitarbeiter und App, welche Endpunkte und Klienten lesbar sind.
+  </Card>
+  <Card title="REST-API Referenz" icon="code" href="/api-reference/einfuehrung">
+    Interaktive OpenAPI-Dokumentation für eigene Skripte, Dashboards und n8n.
+  </Card>
+</CardGroup>

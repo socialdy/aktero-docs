@@ -1,0 +1,36 @@
+---
+title: "Fehler und Grenzen"
+description: "Fehlerformat, Statuscodes und Abfragegrenzen."
+---
+
+## Fehlerformat
+
+Fehler kommen als Problem Details nach RFC 9457 mit `Content-Type: application/problem+json`.
+
+```json
+{
+  "type": "https://aktero.at/probleme/server-offline",
+  "title": "Server nicht verbunden",
+  "status": 503,
+  "detail": "Der Server der Kanzlei ist gerade nicht mit aktero verbunden."
+}
+```
+
+Werten Sie `status` und das letzte Stück von `type` aus. `title` und `detail` sind für Menschen gedacht und können sich ändern.
+
+## Statuscodes
+
+| Status | type | Bedeutung |
+|---|---|---|
+| 400 | `parameter-ungueltig` | Parameter fehlen, sind falsch oder nicht erlaubt |
+| 401 | `nicht-angemeldet` | Schlüssel fehlt, ist abgelaufen oder widerrufen |
+| 404 | `anschluss-unbekannt`, `klient-unbekannt` | Anschluss oder Klient gibt es nicht |
+| 429 | `zu-viele-abfragen` | Mehr als 60 Abfragen in einer Minute |
+| 503 | `server-offline`, `quelle-nicht-lesbar` | Server der Kanzlei nicht verbunden oder Datenbank nicht lesbar |
+| 504 | `zeitlimit` | Server der Kanzlei hat nicht rechtzeitig geantwortet |
+
+## Grenzen
+
+- Höchstens 60 Abfragen je Minute und Kanzlei. Bei `429` warten Sie bis zur nächsten Minute.
+- Höchstens 5000 Zeilen je Antwort.
+- Der Server läuft bei der Kanzlei. Ist dort der Rechner aus, kommt `503`. Versuchen Sie es später noch einmal und zeigen Sie das Ihren Nutzern verständlich an.

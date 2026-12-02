@@ -1,0 +1,33 @@
+---
+title: "KI-Werkzeuge verbinden"
+description: "So verbinden Sie Langdock, Microsoft Copilot Studio, Claude und n8n per MCP-Server und OAuth 2.1 mit aktero."
+---
+
+Alle modernen KI-Plattformen mit Unterstützung für das **Model Context Protocol (MCP)** verbinden sich über dieselbe Adresse mit Ihrem aktero Gateway:
+
+```text
+https://api.aktero.at/mcp
+```
+
+Die Anmeldung erfolgt sicher per **OAuth 2.1 mit PKCE** über Ihr persönliches aktero-Konto. Vor dem ersten Zugriff wählen Sie im Browser genau aus, welche Endpunkte, welche Klienten und ob die lokale Pseudonymisierung aktiv sein sollen.
+
+## Langdock
+
+1. Öffnen Sie in Langdock die **Integrationen** bzw. **MCP-Server**.
+2. Fügen Sie einen neuen Remote-MCP-Server mit der URL `https://api.aktero.at/mcp` hinzu.
+3. Wählen Sie **OAuth** als Authentifizierung.
+4. Melden Sie sich im aktero-Freigabefenster an und bestätigen Sie die gewünschten Endpunkte und die Pseudonymisierung.
+
+## Microsoft Copilot Studio
+
+1. Öffnen Sie Ihren Kanzlei-Agenten in **Copilot Studio**.
+2. Wählen Sie unter **Tools** die Option **Tool hinzufügen** und dann **Model Context Protocol (MCP)**.
+3. Hinterlegen Sie `https://api.aktero.at/mcp` als Server-URL mit OAuth 2.1.
+4. Jeder Mitarbeiter authentifiziert sich einmalig mit seinem eigenen aktero-Konto, sodass alle Zugriffsrechte und das Aktivitätsprotokoll personenbezogen greifen.
+
+## n8n (MCP oder REST-API)
+
+In n8n stehen Ihnen zwei Wege offen:
+
+- **MCP Client Node:** Direkte Verbindung zu `https://api.aktero.at/mcp` für AI-Agent-Workflows.
+- **HTTP Request Node (REST-API):** Erzeugen Sie unter [app.aktero.at/apps](https://app.aktero.at/apps) einen zeitlich begrenzten API-Schlüssel (z. B. für einen automatischen wöchentlichen OPOS-Check am Montagfrüh) und senden Sie ihn als `Authorization: Bearer akt_...` Header mit.

@@ -1,0 +1,38 @@
+---
+title: "Team, Endpunkt-Rechte & Pseudonymisierung"
+description: "Wie die Kanzleileitung steuert, welche Mitarbeiter und Apps auf welche BMD-Endpunkte und Klienten zugreifen dürfen."
+---
+
+In einer Steuerkanzlei darf nicht jede Person automatisch alle Klienten oder sämtliche Umsatz- und Saldenzahlen abrufen. aktero erzwingt Berechtigungen zentral am Gateway in Wien.
+
+## Rollen in der Kanzlei
+
+| Rolle | Server einrichten | Team & Rechte verwalten | BMD-Daten abfragen | Lizenz erforderlich |
+|---|---|---|---|---|
+| **Kanzleileitung** | Ja | Ja | Ja | Ja |
+| **Mitarbeiter** | Nein | Nein | Nur im freigegebenen Bereich | Ja |
+| **IT-Betreuer** | Ja | Nein | **Nein (strikt gesperrt)** | **Nein (kostenlos)** |
+
+## Endpunkte & Klienten je Mitarbeiter einschränken
+
+Unter **Team** kann die Kanzleileitung für jeden einzelnen Mitarbeiter festlegen:
+
+- **Erlaubte Endpunkte:** Schalten Sie z. B. `Klientenstammdaten` und `Offene Posten` frei, während `Saldenlisten und Umsätze` gesperrt bleiben. Gesperrte Endpunkte erscheinen im MCP-Chat gar nicht erst als verfügbares Werkzeug.
+- **Erlaubte Klienten:** Tragen Sie konkrete Klientennummern ein (z. B. `10001, 10002`), wenn eine Person nur bestimmte Mandate betreut.
+
+## Bestehende Apps & Schlüssel live anpassen
+
+Unter **Apps** sieht die Kanzleileitung alle verbundenen KI-Werkzeuge und API-Schlüssel der gesamten Kanzlei. Dort lassen sich für jede Verbindung jederzeit:
+
+- einzelne Endpunkte nachträglich aktivieren oder sperren,
+- Klientennummern einschränken,
+- die Pseudonymisierung umschalten oder
+- der gesamte Zugang mit einem Klick sofort trennen.
+
+<Note>
+  Gilt sowohl eine Grenze am Mitarbeiterkonto (Team) als auch an einer App-Freigabe (Apps), erzwingt das Gateway immer die strengere Schnittmenge. Änderungen wirken sofort auch für bereits laufende Verbindungen.
+</Note>
+
+## Lokale Pseudonymisierung am Kanzleiserver
+
+Ist die Pseudonymisierung für eine App-Freigabe aktiv (Standard bei OAuth/MCP-Apps), ersetzt der Dienst direkt am Kanzleiserver Mandanten- und Partnernamen durch neutrale Kürzel (z. B. `Debitor #1`), bevor Daten das Kanzleinetz verlassen.

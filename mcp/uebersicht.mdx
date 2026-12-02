@@ -1,0 +1,26 @@
+---
+title: "MCP-Server Übersicht"
+description: "Technische Spezifikation des aktero MCP-Servers (Streamable HTTP, OAuth 2.1, Werkzeuge und Sicherheitsgrenzen)."
+---
+
+Der aktero MCP-Server implementiert das **Model Context Protocol** über **Streamable HTTP** (zustandslos per `POST`) und unterstützt die Protokollversionen `2025-06-18`, `2025-03-26` und `2024-11-05`.
+
+## Endpunkt & Authentifizierung
+
+- **MCP-Endpunkt:** `https://api.aktero.at/mcp`
+- **OAuth Protected Resource Metadata:** `https://api.aktero.at/.well-known/oauth-protected-resource`
+- **Authentifizierung:** OAuth 2.1 mit PKCE (`S256`) oder persönlicher API-Schlüssel (`Authorization: Bearer akt_...`)
+
+## Verfügbare Werkzeuge (aktuell live)
+
+Alle Werkzeuge tragen die MCP-Annotation `readOnlyHint: true` und `destructiveHint: false`. Es werden im `tools/list`-Aufruf ausschließlich jene Werkzeuge ausgeliefert, die sowohl für die App-Freigabe als auch für die angemeldete Person freigeschaltet sind.
+
+| MCP-Werkzeug | Interne Operation | Beschreibung |
+|---|---|---|
+| `liste_klienten` | `clients.list` | Listet freigegebene Klienten mit Nummer, Name und Wirtschaftsjahr auf. |
+| `saldenliste` | `balances.get` | Liefert die Saldenliste eines Klienten für einen Zeitraum (`from`, `to`) mit Soll, Haben und Saldo je Konto. |
+| `offene_posten` | `open_items.list` | Liefert offene Forderungen und Verbindlichkeiten zu einem Stichtag (`asOf`), optional gefiltert ab `olderThanDays`. |
+
+## Verhalten im Datenschutzmodus
+
+Ist für eine App-Freigabe die Pseudonymisierung aktiv, sendet der MCP-Server beim `initialize`-Handshake automatisch einen Hinweis an das KI-Werkzeug, dass Klienten- und Partnernamen bereits lokal am Kanzleiserver pseudonymisiert wurden und mit Klientennummern sowie Kürzeln gearbeitet werden soll.

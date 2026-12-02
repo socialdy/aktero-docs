@@ -1,0 +1,30 @@
+---
+title: "REST-API Einführung"
+description: "Authentifizierung, Basis-URL, Rate-Limits und Fehlerformat (RFC 9457) der aktero REST-API."
+---
+
+Neben dem MCP-Server bietet aktero eine einheitliche, rein lesende REST-API für eigene Auswertungen, Power-BI-Dashboards, n8n-Workflows und Kanzlei-Software.
+
+## Basis-URL
+
+```text
+https://api.aktero.at
+```
+
+## Authentifizierung
+
+Erzeugen Sie unter [app.aktero.at/apps](https://app.aktero.at/apps) im Bereich **Eigene Programme** einen API-Schlüssel mit gewünschter Laufzeit (90 Tage, 180 Tage oder 1 Jahr), Endpunkt-Auswahl und optionaler Klienten-Beschränkung.
+
+Senden Sie den Schlüssel bei jedem Aufruf im HTTP-Header mit:
+
+```bash
+curl -H "Authorization: Bearer akt_ihr_schluessel" \
+  "https://api.aktero.at/v1/connections"
+```
+
+## Konventionen & Limits
+
+- **Antwortformat:** JSON (`UTF-8`), Beträge als Dezimalzahl, Datumsangaben nach ISO 8601 (`JJJJ-MM-TT`).
+- **Rate-Limit:** Maximal **60 Abfragen pro Minute** je Kanzlei. Bei Überschreitung antwortet das Gateway mit HTTP `429`.
+- **Fehlerformat:** Alle Fehler folgen dem Standard **RFC 9457** (`application/problem+json`) mit den Feldern `type`, `title`, `status` und `detail`.
+- **Protokollierung:** Jeder Aufruf erscheint unmittelbar im Aktivitätsprotokoll der Kanzlei.
