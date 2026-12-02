@@ -1,0 +1,42 @@
+---
+title: "Fehlerbehebung & häufige Fragen"
+description: "Schnelle Lösungen für typische Fragen aus dem Kanzlei- und IT-Betrieb rund um Serververbindung, Rechte, KI-Werkzeuge und BMD-Updates."
+---
+
+Die meisten Fragen im Kanzleialltag lassen sich in wenigen Minuten direkt über die Web-App oder den Systemstatus klären.
+
+<AccordionGroup>
+  <Accordion title="Der Server wird in der Web-App als „Offline“ angezeigt">
+    1. Prüfen Sie zuerst [status.aktero.at](https://status.aktero.at), ob das aktero Gateway in Wien regulär erreichbar ist.
+    2. Prüfen Sie am Kanzleiserver in `services.msc`, ob der Windows-Dienst **`aktero`** läuft, und starten Sie ihn bei Bedarf neu.
+    3. Prüfen Sie, ob eine geänderte Firewall-Regel oder ein Proxy-Update die ausgehende Verbindung auf Port `443` zu `connector.aktero.at` blockiert.
+  </Accordion>
+  <Accordion title="Der Einmalcode bei der Installation wird abgelehnt">
+    Einmalcodes sind aus Sicherheitsgründen genau einmal verwendbar und laufen standardmäßig nach 24 Stunden ab (optional nach 7 Tagen). Erzeugen Sie unter [app.aktero.at/server](https://app.aktero.at/server) einfach einen neuen Einmalcode und führen Sie die Kopplung erneut aus.
+  </Accordion>
+  <Accordion title="Im KI-Chat fehlt ein Werkzeug (z. B. Saldenliste)">
+    aktero blendet gesperrte Endpunkte im MCP-Chat komplett aus. Prüfen Sie als Kanzleileitung zwei Stellen:
+    1. **Team ([app.aktero.at/team](https://app.aktero.at/team)):** Ist der Endpunkt für diese Mitarbeiterin freigegeben?
+    2. **Apps ([app.aktero.at/apps](https://app.aktero.at/apps)):** Ist der Endpunkt für die konkrete App-Verbindung (z. B. Langdock oder Copilot) aktiviert?
+
+    Änderungen wirken sofort nach einem neuen Chat-Aufruf.
+  </Accordion>
+  <Accordion title="Abfrage liefert HTTP 403 „Dieser Klient ist für die Freigabe nicht freigegeben“">
+    Für das Mitarbeiterkonto oder die App-Freigabe wurde eine Klientenliste hinterlegt, die die angefragte Klientennummer nicht enthält. Ergänzen Sie die Klientennummer unter **Team** bzw. **Apps** oder entfernen Sie die Einschränkung, wenn alle Klienten erlaubt sein sollen.
+  </Accordion>
+  <Accordion title="Ein Mitarbeiter kann sich nicht verbinden („Keine Lizenz frei“)">
+    Jede Person, die über ein KI-Werkzeug abfragt, benötigt eine eigene Lizenz (IT-Betreuer sind ausgenommen). Unter [app.aktero.at/profil](https://app.aktero.at/profil) kann die Kanzleileitung die Anzahl der Lizenzen jederzeit im Kundenportal anpassen; Stripe verrechnet die Änderung anteilig.
+  </Accordion>
+  <Accordion title="Wir haben ein BMD-NTCS-Update eingespielt">
+    Da aktero über stabile, rein lesende Abfragen auf die BMD-Datenbank zugreift, laufen reguläre BMD-Updates in der Regel ohne Anpassung weiter. Sollte nach einem großen BMD-Release eine Abfrage eine Fehlermeldung liefern, melden Sie sich kurz mit dem genauen Zeitstempel an `hello@aktero.at` (oder im SLA-Paket über Ihren direkten Notfallkontakt).
+  </Accordion>
+  <Accordion title="Eine Abfrage schlägt mit HTTP 429 („Zu viele Abfragen“) fehl">
+    Zum Schutz Ihres Kanzleiservers begrenzt aktero jede Kanzlei auf **60 Abfragen pro Minute**. Warten Sie eine Minute und reduzieren Sie bei automatisierten n8n- oder Skript-Schleifen die Parallelität.
+  </Accordion>
+</AccordionGroup>
+
+## Support erreichen
+
+- **Standard-Support:** E-Mail an `hello@aktero.at` an österreichischen Werktagen.
+- **Systemstatus & Wartungen:** Live unter [status.aktero.at](https://status.aktero.at).
+- **Priorität & SLA:** Kanzleien mit SLA- oder Großkanzlei-Paket nutzen ihren hinterlegten direkten Rückruf- bzw. Notfallkanal (Mo bis Fr, 08:00 bis 17:00 Uhr, österreichische Werktage).

@@ -1,9 +1,9 @@
 ---
 title: "Team, Endpunkt-Rechte & Pseudonymisierung"
-description: "Wie die Kanzleileitung steuert, welche Mitarbeiter und Apps auf welche BMD-Endpunkte und Klienten zugreifen dürfen."
+description: "Wie die Kanzleileitung Mitarbeiterrollen, Endpunkt- und Klientenrechte sowie die lokale Pseudonymisierung am Kanzleiserver steuert."
 ---
 
-In einer Steuerkanzlei darf nicht jede Person automatisch alle Klienten oder sämtliche Umsatz- und Saldenzahlen abrufen. aktero erzwingt Berechtigungen zentral am Gateway in Wien.
+In einer Steuerkanzlei darf nicht jede Person automatisch alle Klienten oder sämtliche Umsatz- und Saldenzahlen abrufen. aktero erzwingt alle Berechtigungen zentral am Gateway in Wien, unabhängig davon, welches KI-Werkzeug verwendet wird.
 
 ## Rollen in der Kanzlei
 
@@ -13,26 +13,67 @@ In einer Steuerkanzlei darf nicht jede Person automatisch alle Klienten oder sä
 | **Mitarbeiter** | Nein | Nein | Nur im freigegebenen Bereich | Ja |
 | **IT-Betreuer** | Ja | Nein | **Nein (strikt gesperrt)** | **Nein (kostenlos)** |
 
-## Endpunkte & Klienten je Mitarbeiter einschränken
+## Endpunkte & Klienten je Mitarbeiter steuern
 
-Unter **Team** kann die Kanzleileitung für jeden einzelnen Mitarbeiter festlegen:
+Unter [app.aktero.at/team](https://app.aktero.at/team) legt die Kanzleileitung für jede einzelne Person verbindlich fest:
 
-- **Erlaubte Endpunkte:** Schalten Sie z. B. `Klientenstammdaten` und `Offene Posten` frei, während `Saldenlisten und Umsätze` gesperrt bleiben. Gesperrte Endpunkte erscheinen im MCP-Chat gar nicht erst als verfügbares Werkzeug.
-- **Erlaubte Klienten:** Tragen Sie konkrete Klientennummern ein (z. B. `10001, 10002`), wenn eine Person nur bestimmte Mandate betreut.
+- **Erlaubte Endpunkte:** Schalten Sie z. B. `Klientenstammdaten` und `Offene Posten` frei, während `Saldenlisten und Umsätze` gesperrt bleiben. Gesperrte Endpunkte erscheinen im MCP-Chat (`tools/list`) gar nicht erst als verfügbares Werkzeug.
+- **Erlaubte Klienten:** Tragen Sie konkrete Klientennummern ein (z. B. `10001, 10002`), wenn eine Sachbearbeiterin nur bestimmte Mandate betreut.
 
-## Bestehende Apps & Schlüssel live anpassen
+## Bestehende Apps & Schlüssel live einschränken
 
-Unter **Apps** sieht die Kanzleileitung alle verbundenen KI-Werkzeuge und API-Schlüssel der gesamten Kanzlei. Dort lassen sich für jede Verbindung jederzeit:
+Unter [app.aktero.at/apps](https://app.aktero.at/apps) sieht die Kanzleileitung alle verbundenen KI-Werkzeuge und API-Schlüssel der gesamten Kanzlei. Dort lassen sich für jede Verbindung jederzeit im laufenden Betrieb:
 
-- einzelne Endpunkte nachträglich aktivieren oder sperren,
-- Klientennummern einschränken,
-- die Pseudonymisierung umschalten oder
+- einzelne Endpunkte nachträglich sperren oder freischalten,
+- Klientennummern eingrenzen,
+- die lokale Pseudonymisierung umschalten oder
 - der gesamte Zugang mit einem Klick sofort trennen.
 
 <Note>
-  Gilt sowohl eine Grenze am Mitarbeiterkonto (Team) als auch an einer App-Freigabe (Apps), erzwingt das Gateway immer die strengere Schnittmenge. Änderungen wirken sofort auch für bereits laufende Verbindungen.
+  Gilt sowohl eine Beschränkung am Mitarbeiterkonto (**Team**) als auch an einer App-Freigabe (**Apps**), erzwingt das Gateway automatisch die strengere Schnittmenge. Änderungen wirken sofort auch für bereits aktive OAuth-Sitzungen und API-Schlüssel.
 </Note>
 
 ## Lokale Pseudonymisierung am Kanzleiserver
 
-Ist die Pseudonymisierung für eine App-Freigabe aktiv (Standard bei OAuth/MCP-Apps), ersetzt der Dienst direkt am Kanzleiserver Mandanten- und Partnernamen durch neutrale Kürzel (z. B. `Debitor #1`), bevor Daten das Kanzleinetz verlassen.
+Bei OAuth-/MCP-Verbindungen ist die **lokale Pseudonymisierung standardmäßig aktiviert**. Noch bevor eine Antwort den Kanzleiserver verlässt, ersetzt der aktero-Dienst Mandanten- und Partnernamen durch neutrale Kürzel. Vierstellige Sachkonten nach EKR/SKR, Beträge und Datumsangaben bleiben voll auswertbar.
+
+<Tabs>
+  <Tab title="Mit Pseudonymisierung (Standard für KI / MCP)">
+    ```json
+    {
+      "client": "10001",
+      "items": [
+        {
+          "documentNumber": "AR-2026-418",
+          "partner": "Debitor #1",
+          "type": "receivable",
+          "dueDate": "2026-10-15",
+          "overdueDays": 42,
+          "amount": 2480.0
+        }
+      ]
+    }
+    ```
+  </Tab>
+  <Tab title="Ohne Pseudonymisierung (z. B. interne REST-API)">
+    ```json
+    {
+      "client": "10001",
+      "items": [
+        {
+          "documentNumber": "AR-2026-418",
+          "partner": "Muster Hotel GmbH",
+          "type": "receivable",
+          "dueDate": "2026-10-15",
+          "overdueDays": 42,
+          "amount": 2480.0
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Aktivitätsprotokoll und Missbrauchsschutz
+
+Jede erfolgreiche und jede abgelehnte Abfrage erscheint sofort unter [app.aktero.at/aktivitaet](https://app.aktero.at/aktivitaet) mit Zeitstempel, Person, App, Endpunkt, Klientennummer und Zeitraum. Inhalte oder Beträge werden im Protokoll nicht gespeichert. Treten innerhalb einer Stunde 10 abgelehnte Abfragen auf, benachrichtigt aktero automatisch die Kanzleileitung per E-Mail.

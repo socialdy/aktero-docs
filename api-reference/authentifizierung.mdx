@@ -1,0 +1,44 @@
+---
+title: "Authentifizierung & Scopes"
+description: "API-Schlüssel (akt_...) und OAuth 2.1 mit PKCE: Scopes, Laufzeiten, Rotation und Widerruf."
+---
+
+Alle geschützten Endpunkte unter `/v1/*` und `/mcp` erwarten einen gültigen Bearer-Token im HTTP-Header:
+
+```http
+Authorization: Bearer <token>
+```
+
+## 1. Persönliche API-Schlüssel (`akt_...`)
+
+Ideal für eigene Skripte, Power-BI-Abfragen, n8n-HTTP-Workflows und interne Kanzlei-Tools:
+
+1. Öffnen Sie [app.aktero.at/apps](https://app.aktero.at/apps) und wählen Sie **Eigene Programme**.
+2. Vergeben Sie einen sprechenden Namen (z. B. `n8n OPOS-Check`), wählen Sie die erlaubten Endpunkte, optional konkrete Klientennummern sowie die Laufzeit (`90 Tage`, `180 Tage` oder `1 Jahr`).
+3. Kopieren Sie den erzeugten Schlüssel (`akt_...`) sofort sicher in Ihren Passwort- oder Secret-Manager. aktero speichert ausschließlich den SHA-256-Hash und kann den Schlüssel später nicht mehr anzeigen.
+
+<Note>
+  Für API-Schlüssel unter **Eigene Programme** ist die Pseudonymisierung standardmäßig ausgeschaltet, damit eigene Auswertungen volle Klarnamen erhalten. Sie lässt sich pro Schlüssel jederzeit aktivieren.
+</Note>
+
+## 2. OAuth 2.1 mit PKCE (`S256`)
+
+Ideal für KI-Plattformen (MCP) und Drittsoftware für mehrere Kanzleien:
+
+- **Authorization Server Metadata:** `https://app.aktero.at/.well-known/oauth-authorization-server`
+- **Protected Resource Metadata:** `https://api.aktero.at/.well-known/oauth-protected-resource`
+- **Authorization Endpoint:** `https://app.aktero.at/api/oauth/authorize`
+- **Token Endpoint:** `https://app.aktero.at/api/oauth/token`
+- **Dynamic Client Registration:** `https://app.aktero.at/api/oauth/register`
+
+## Verfügbare Endpunkt-Scopes
+
+| Scope / Operation | REST-Endpunkt | MCP-Werkzeug | Inhalt |
+|---|---|---|---|
+| `clients.list` | `GET /v1/connections/{connection}/clients` | `liste_klienten` | Klientenstammdaten (Nummer, Name, Wirtschaftsjahr) |
+| `balances.get` | `GET /v1/connections/{connection}/clients/{client}/balances` | `saldenliste` | Saldenliste je Konto und Zeitraum |
+| `open_items.list` | `GET /v1/connections/{connection}/clients/{client}/open-items` | `offene_posten` | Offene Forderungen und Verbindlichkeiten |
+
+## Widerruf & Schlüssel-Rotation
+
+Jeder API-Schlüssel und jede OAuth-Verbindung lässt sich unter [app.aktero.at/apps](https://app.aktero.at/apps) mit einem Klick sofort widerrufen. Für eine unterbrechungsfreie Rotation erstellen Sie zuerst einen neuen Schlüssel, hinterlegen ihn in Ihrem System und löschen anschließend den alten Schlüssel.

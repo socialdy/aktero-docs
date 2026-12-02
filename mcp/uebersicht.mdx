@@ -1,26 +1,97 @@
 ---
-title: "MCP-Server Übersicht"
-description: "Technische Spezifikation des aktero MCP-Servers (Streamable HTTP, OAuth 2.1, Werkzeuge und Sicherheitsgrenzen)."
+title: "MCP-Server Übersicht & Werkzeuge"
+description: "Vollständige technische Spezifikation des aktero MCP-Servers (Streamable HTTP, OAuth 2.1 mit PKCE, Werkzeuge, Parameter und Beispielantworten)."
 ---
 
 Der aktero MCP-Server implementiert das **Model Context Protocol** über **Streamable HTTP** (zustandslos per `POST`) und unterstützt die Protokollversionen `2025-06-18`, `2025-03-26` und `2024-11-05`.
 
-## Endpunkt & Authentifizierung
+## Endpunkte & OAuth 2.1 Discovery
 
-- **MCP-Endpunkt:** `https://api.aktero.at/mcp`
-- **OAuth Protected Resource Metadata:** `https://api.aktero.at/.well-known/oauth-protected-resource`
-- **Authentifizierung:** OAuth 2.1 mit PKCE (`S256`) oder persönlicher API-Schlüssel (`Authorization: Bearer akt_...`)
+| Ressource | URL |
+|---|---|
+| **MCP-Server (POST)** | `https://api.aktero.at/mcp` |
+| **OAuth Protected Resource Metadata** | `https://api.aktero.at/.well-known/oauth-protected-resource` |
+| **OAuth Authorization Server Metadata** | `https://app.aktero.at/.well-known/oauth-authorization-server` |
+| **Dynamic Client Registration (RFC 7591)** | `https://app.aktero.at/api/oauth/register` |
 
-## Verfügbare Werkzeuge (aktuell live)
+Unterstützt werden **OAuth 2.1 mit PKCE (`S256`)** für interaktive KI-Plattformen sowie persönliche **API-Schlüssel** (`Authorization: Bearer akt_...`) für automatisierte Agenten (z. B. in n8n).
 
-Alle Werkzeuge tragen die MCP-Annotation `readOnlyHint: true` und `destructiveHint: false`. Es werden im `tools/list`-Aufruf ausschließlich jene Werkzeuge ausgeliefert, die sowohl für die App-Freigabe als auch für die angemeldete Person freigeschaltet sind.
+## Sicherheits-Annotations & Rechtefilter
 
-| MCP-Werkzeug | Interne Operation | Beschreibung |
-|---|---|---|
-| `liste_klienten` | `clients.list` | Listet freigegebene Klienten mit Nummer, Name und Wirtschaftsjahr auf. |
-| `saldenliste` | `balances.get` | Liefert die Saldenliste eines Klienten für einen Zeitraum (`from`, `to`) mit Soll, Haben und Saldo je Konto. |
-| `offene_posten` | `open_items.list` | Liefert offene Forderungen und Verbindlichkeiten zu einem Stichtag (`asOf`), optional gefiltert ab `olderThanDays`. |
+- Jedes Werkzeug trägt verbindlich die MCP-Annotations `readOnlyHint: true`, `destructiveHint: false` und `openWorldHint: false`.
+- Bei `tools/list` liefert das Gateway **ausschließlich** jene Werkzeuge aus, die sowohl am Mitarbeiterkonto (**Team**) als auch an der App-Freigabe (**Apps**) freigegeben sind.
+- Ist für die Freigabe die lokale Pseudonymisierung aktiv, sendet das Gateway im `initialize`-Handshake automatisch entsprechende Anweisungen an das Sprachmodell.
 
-## Verhalten im Datenschutzmodus
+## Verfügbare Werkzeuge (Phase 1, produktiv)
 
-Ist für eine App-Freigabe die Pseudonymisierung aktiv, sendet der MCP-Server beim `initialize`-Handshake automatisch einen Hinweis an das KI-Werkzeug, dass Klienten- und Partnernamen bereits lokal am Kanzleiserver pseudonymisiert wurden und mit Klientennummern sowie Kürzeln gearbeitet werden soll.
+### 1. `liste_klienten` (`clients.list`)
+
+Listet alle freigegebenen Klienten des Anschlusses mit Nummer, Name und aktuellem Wirtschaftsjahr auf.
+
+| Parameter | Typ | Pflicht | Beschreibung |
+|---|---|---|---|
+| `search` | `string` (max. 100 Zeichen) | Nein | Optionaler Filter nach Klientenname oder Nummer. Suchbegriffe werden nicht ins Aktivitätsprotokoll geschrieben. |
+
+**Beispielantwort:**
+
+```json
+{
+  "clients": [
+    { "number": "10001", "name": "Muster Bau GmbH", "fiscalYear": 2026 },
+    { "number": "10002", "name": "Alpen Gastro KG", "fiscalYear": 2026 }
+  ]
+}
+```
+
+### 2. `saldenliste` (`balances.get`)
+
+Liefert die Saldenliste eines Klienten für einen Zeitraum, je Konto mit Soll, Haben und Saldo.
+
+| Parameter | Typ | Pflicht | Beschreibung |
+|---|---|---|---|
+| `client` | `string` (`^[0-9]{1,8}$`) | **Ja** | Klientennummer in BMD NTCS (1 bis 8 Ziffern). |
+| `from` | `string` (`YYYY-MM-DD`) | **Ja** | Beginn des Auswertungszeitraums nach ISO 8601. |
+| `to` | `string` (`YYYY-MM-DD`) | **Ja** | Ende des Auswertungszeitraums nach ISO 8601. |
+
+**Beispielantwort:**
+
+```json
+{
+  "client": "10001",
+  "from": "2026-01-01",
+  "to": "2026-10-31",
+  "lines": [
+    { "account": "2000", "label": "Forderungen aus Lieferungen", "debit": 215400.0, "credit": 172920.0, "balance": 42480.0 },
+    { "account": "4000", "label": "Umsatzerlöse 20 %", "debit": 0, "credit": 648200.5, "balance": -648200.5 },
+    { "account": "5000", "label": "Wareneinsatz", "debit": 284110.2, "credit": 0, "balance": 284110.2 }
+  ]
+}
+```
+
+### 3. `offene_posten` (`open_items.list`)
+
+Liefert offene Forderungen (`receivable`) und Verbindlichkeiten (`payable`) eines Klienten zu einem Stichtag.
+
+| Parameter | Typ | Pflicht | Beschreibung |
+|---|---|---|---|
+| `client` | `string` (`^[0-9]{1,8}$`) | **Ja** | Klientennummer in BMD NTCS (1 bis 8 Ziffern). |
+| `asOf` | `string` (`YYYY-MM-DD`) | Nein | Optionaler Stichtag. Leer bedeutet aktueller Tag. |
+| `olderThanDays` | `integer` (`0` bis `3650`) | Nein | Liefert nur Posten, die mindestens X Tage überfällig sind. |
+
+**Beispielantwort:**
+
+```json
+{
+  "client": "10001",
+  "items": [
+    {
+      "documentNumber": "AR-2026-418",
+      "partner": "Debitor #1",
+      "type": "receivable",
+      "dueDate": "2026-10-15",
+      "overdueDays": 42,
+      "amount": 2480.0
+    }
+  ]
+}
+```

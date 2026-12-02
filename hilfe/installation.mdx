@@ -1,38 +1,64 @@
 ---
 title: "Server-Installation (Kanzlei-IT)"
-description: "Technische Voraussetzungen, Firewall-Regeln, SQL-Lesekonto und Einrichtung des aktero Windows-Dienstes am BMD-Server."
+description: "Technische Voraussetzungen, Firewall-Freigaben, SQL-Lesekonto, stille MSI-Installation und Betrieb des aktero Windows-Dienstes am BMD-NTCS-Server."
 ---
 
-Der aktero-Dienst läuft als schlanker Windows-Dienst (`NT SERVICE\aktero`) auf Ihrem bestehenden Server mit BMD NTCS. An Ihrer BMD-Installation selbst muss nichts verändert werden.
+Der aktero-Dienst läuft als schlanker, digital signierter Windows-Dienst (`NT SERVICE\aktero`) auf Ihrem bestehenden Windows-Server mit BMD NTCS. An BMD NTCS selbst werden weder Dateien geändert noch Datenbanktabellen geschrieben.
 
-## Netzwerksicherheit auf einen Blick
+## Netzwerksicherheit und Firewall
 
-- **Kein offener Port in der Firewall:** Der Dienst baut die verschlüsselte Verbindung selbst ausgehend auf.
-- **Kein VPN von außen:** Nur ausgehendes HTTPS (TLS 1.3 / WebSocket) auf **Port 443** zu `api.aktero.at`.
-- **Schlüsselmaterial lokal geschützt:** Der private Geräteschlüssel liegt im Windows-Schlüsselspeicher (TPM oder DPAPI) und verlässt den Server nie.
-- **Kein Administrator-Konto im Betrieb:** Der Dienst läuft nach der Installation mit minimalen Rechten.
+Für den Betrieb muss **kein eingehender Port** in Ihrer Firewall geöffnet werden. Der Dienst baut ausschließlich ausgehende, TLS-verschlüsselte Verbindungen über Port `443` auf.
 
-## Voraussetzungen
+| Zieladresse | Port | Protokoll | Zweck |
+|---|---|---|---|
+| `connector.aktero.at` | `443` | HTTPS / WSS (ausgehend) | Verschlüsselte Dauerverbindung zwischen Kanzleiserver und Gateway in Wien |
+| `api.aktero.at` | `443` | HTTPS (ausgehend) | Verbindungstest, Anmeldung per Einmalcode und Statusprüfung |
 
-1. Windows Server mit Netzwerkzugriff auf die BMD-NTCS-Datenbank (SQL Server oder Oracle).
-2. Ein eigenes **SQL-Lesekonto** ausschließlich mit Leserechten auf die benötigten Buchhaltungs-Views (Klienten, Salden, Offene Posten). Lohn- und Personaldaten werden bewusst nicht abgefragt.
-3. Ausgehender Zugriff über Port 443 zu `https://api.aktero.at`.
-4. Ein gültiger **Einmalcode** aus [app.aktero.at/server](https://app.aktero.at/server).
+<Info>
+  Bestehende Windows-System-Proxys und eigene Unternehmens-Stammzertifikate werden automatisch unterstützt. Ein VPN von außen ist nicht erforderlich.
+</Info>
 
-## Ablauf der Einrichtung
+## Systemvoraussetzungen
+
+- **Betriebssystem:** Windows Server 2019, 2022 oder 2025 (64-Bit) mit Netzwerkzugriff auf die BMD-NTCS-Datenbank.
+- **Datenbank:** SQL Server oder Oracle (BMD NTCS On-Premises oder beim IT-Dienstleister; die BMD Cloud wird vorerst nicht unterstützt).
+- **Datenbankkonto:** Eigenes, rein lesendes SQL-Konto ausschließlich mit `SELECT`-Rechten auf die benötigten Buchhaltungsansichten (Klienten, Salden, Offene Posten). **Kein Schreibrecht, kein Zugriff auf Lohn- und Personaldaten.**
+- **Kanzleikonto:** Gültiger Einmalcode aus [app.aktero.at/server](https://app.aktero.at/server).
+
+## Einrichtung Schritt für Schritt
 
 <Steps>
-  <Step title="Einmalcode erstellen">
-    Unter **Server** in der Web-App klicken Sie auf **Einmalcode erzeugen**. Standardmäßig gilt der Code einmalig für 24 Stunden (für Softwareverteilung optional 7 Tage).
+  <Step title="IT-Betreuer einladen (kostenlos)">
+    Die Kanzleileitung lädt den IT-Betreuer unter [app.aktero.at/team](https://app.aktero.at/team) mit der Rolle **IT-Betreuer** ein. Diese Rolle benötigt keine Lizenz und kann keine Mandantendaten abrufen.
   </Step>
-  <Step title="Setup am Server ausführen">
-    Starten Sie das signierte MSI-Paket auf dem Kanzleiserver, tragen Sie die Verbindungsdaten des SQL-Lesekontos sowie den Einmalcode ein. Der Dienst führt automatisch einen Verbindungstest durch.
+  <Step title="Einmalcode erzeugen">
+    Unter **Server** in der Web-App erzeugen Sie einen Einmalcode. Standardmäßig gilt er einmalig für 24 Stunden (für automatisierte Softwareverteilung optional 7 Tage).
+  </Step>
+  <Step title="MSI-Setup am BMD-Server ausführen">
+    Starten Sie das signierte MSI-Paket auf dem Kanzleiserver, hinterlegen Sie die Verbindungsdaten Ihres SQL-Lesekontos und geben Sie den Einmalcode ein. Der Dienst erzeugt lokal ein ECDSA-P-256-Schlüsselpaar (geschützt über Windows TPM oder DPAPI), meldet sich an und führt sofort einen Verbindungstest durch.
   </Step>
   <Step title="Freigabe durch die Kanzleileitung">
-    Meldet ein IT-Betreuer den Server an, erscheint dieser in der Web-App zunächst im Status **Wartet auf Freigabe**. Erst nachdem die Kanzleileitung den Server aktiv bestätigt, werden Abfragen durchgeleitet.
+    Meldet ein IT-Betreuer den Server an, erscheint der Anschluss in der Web-App zunächst im Status **Wartet auf Freigabe**. Erst wenn die Kanzleileitung den Anschluss aktiv bestätigt, leitet das Gateway Abfragen weiter.
   </Step>
 </Steps>
 
-## Bei Störungen
+## Stille Installation (Softwareverteilung / RMM)
 
-Überprüfen Sie den aktuellen Status des Gateways unter [status.aktero.at](https://status.aktero.at) oder den Verbindungsstatus in der Web-App unter **Server**. Bei Fragen erreichen Sie uns direkt unter `hello@aktero.at`.
+Für IT-Systemhäuser mit zentraler Paketverteilung lässt sich das MSI-Paket vollständig ohne grafische Oberfläche ausrollen:
+
+```powershell
+msiexec /i aktero-connector.msi /qn /norestart `
+  AKTERO_CODE="IHR-EINMALCODE" `
+  AKTERO_DB_CONNECTION="Server=BMD-SQL;Database=BMDNTCS;User Id=aktero_ro;Password=***;TrustServerCertificate=True;"
+```
+
+<Note>
+  Nach erfolgreicher Kopplung wird der Einmalcode sofort entwertet. Der Dienst läuft anschließend unter dem lokalen Dienstkonto `NT SERVICE\aktero` ohne Administratorrechte.
+</Note>
+
+## Betrieb, Updates und Deinstallation
+
+- **Dienststatus prüfen:** Über die Windows-Diensteverwaltung (`services.msc`, Dienstname `aktero`) sowie live in der Web-App unter **Server**.
+- **Protokolle:** Technische Dienstmeldungen landen lokal im Windows-Ereignisprotokoll (ohne Mandantendaten).
+- **Rückstandsfreie Deinstallation:** Über **Apps & Features** oder `msiexec /x aktero-connector.msi /qn`. Der lokale Geräteschlüssel wird entfernt; gleichzeitig kann die Kanzleileitung den Anschluss in der Web-App jederzeit sofort sperren.
+- **Systemstatus:** Aktuelle Verfügbarkeit des Gateways in Wien jederzeit unter [status.aktero.at](https://status.aktero.at).

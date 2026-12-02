@@ -1,33 +1,84 @@
 ---
-title: "KI-Werkzeuge verbinden"
-description: "So verbinden Sie Langdock, Microsoft Copilot Studio, Claude und n8n per MCP-Server und OAuth 2.1 mit aktero."
+title: "KI-Werkzeuge verbinden & Praxisprompts"
+description: "Schritt-für-Schritt-Anleitung für Langdock, Microsoft Copilot Studio, Claude, ChatGPT und n8n inklusive sofort nutzbarer Kanzlei-Prompts."
 ---
 
-Alle modernen KI-Plattformen mit Unterstützung für das **Model Context Protocol (MCP)** verbinden sich über dieselbe Adresse mit Ihrem aktero Gateway:
+Alle KI-Plattformen mit Unterstützung für das **Model Context Protocol (MCP)** verbinden sich über dieselbe Adresse mit Ihrem aktero Gateway:
 
 ```text
 https://api.aktero.at/mcp
 ```
 
-Die Anmeldung erfolgt sicher per **OAuth 2.1 mit PKCE** über Ihr persönliches aktero-Konto. Vor dem ersten Zugriff wählen Sie im Browser genau aus, welche Endpunkte, welche Klienten und ob die lokale Pseudonymisierung aktiv sein sollen.
+Die Anmeldung erfolgt sicher per **OAuth 2.1 mit PKCE** über Ihr persönliches aktero-Konto. Vor dem ersten Zugriff wählen Sie im Browser genau aus, welche Endpunkte, welche Klienten und ob die lokale Pseudonymisierung am Kanzleiserver aktiv sein sollen.
 
-## Langdock
+## Plattform-Anleitungen
 
-1. Öffnen Sie in Langdock die **Integrationen** bzw. **MCP-Server**.
-2. Fügen Sie einen neuen Remote-MCP-Server mit der URL `https://api.aktero.at/mcp` hinzu.
-3. Wählen Sie **OAuth** als Authentifizierung.
-4. Melden Sie sich im aktero-Freigabefenster an und bestätigen Sie die gewünschten Endpunkte und die Pseudonymisierung.
+<Tabs>
+  <Tab title="Langdock">
+    1. Öffnen Sie in Langdock den Bereich **Integrationen** bzw. **MCP-Server**.
+    2. Klicken Sie auf **Neuen Remote-MCP-Server hinzufügen**.
+    3. Tragen Sie als Server-URL `https://api.aktero.at/mcp` ein und wählen Sie **OAuth** als Authentifizierung.
+    4. Melden Sie sich im aktero-Freigabefenster an, prüfen Sie die freigegebenen Endpunkte und die Pseudonymisierung und bestätigen Sie die Verbindung.
+    5. Aktivieren Sie den aktero-MCP-Server in Ihren Kanzlei-Assistenten oder Projekten.
+  </Tab>
+  <Tab title="Microsoft Copilot Studio">
+    1. Öffnen Sie Ihren Agenten in **Microsoft Copilot Studio**.
+    2. Navigieren Sie zu **Tools** und klicken Sie auf **Tool hinzufügen** und dann **Model Context Protocol (MCP)**.
+    3. Hinterlegen Sie `https://api.aktero.at/mcp` als Endpunkt mit Authentifizierung **OAuth 2.1**.
+    4. Jeder Mitarbeiter meldet sich beim ersten Aufruf einmalig mit seinem eigenen aktero-Konto an. Dadurch greifen persönliche Endpunkt- und Klientenrechte sowie das personenbezogene Aktivitätsprotokoll automatisch.
+  </Tab>
+  <Tab title="Claude">
+    1. Öffnen Sie in Claude (Web oder Desktop) **Settings** und den Bereich **Connectors** bzw. **Integrations**.
+    2. Wählen Sie **Add custom connector** und tragen Sie `https://api.aktero.at/mcp` ein.
+    3. Schließen Sie die OAuth-Anmeldung im aktero-Freigabefenster ab.
+    4. In jedem neuen Chat stehen sofort die freigegebenen BMD-Werkzeuge (`liste_klienten`, `saldenliste`, `offene_posten`) bereit.
+  </Tab>
+  <Tab title="n8n">
+    In n8n stehen Ihnen zwei Wege offen:
 
-## Microsoft Copilot Studio
+    - **MCP Client Node (KI-Agenten):** Verbinden Sie die Node mit `https://api.aktero.at/mcp` (Streamable HTTP) für autonome Kanzlei-Agenten.
+    - **HTTP Request Node (deterministische Workflows):** Erzeugen Sie unter [app.aktero.at/apps](https://app.aktero.at/apps) im Bereich **Eigene Programme** einen API-Schlüssel (`akt_...`) und rufen Sie die [REST-API](/api-reference/einfuehrung) direkt per `Authorization: Bearer akt_...` auf, z. B. für einen automatisierten wöchentlichen OPOS-Report am Montagfrüh.
+  </Tab>
+</Tabs>
 
-1. Öffnen Sie Ihren Kanzlei-Agenten in **Copilot Studio**.
-2. Wählen Sie unter **Tools** die Option **Tool hinzufügen** und dann **Model Context Protocol (MCP)**.
-3. Hinterlegen Sie `https://api.aktero.at/mcp` als Server-URL mit OAuth 2.1.
-4. Jeder Mitarbeiter authentifiziert sich einmalig mit seinem eigenen aktero-Konto, sodass alle Zugriffsrechte und das Aktivitätsprotokoll personenbezogen greifen.
+## Fünf sofort nutzbare Kanzlei-Prompts
 
-## n8n (MCP oder REST-API)
+Kopieren Sie diese Vorlagen direkt in Langdock, Copilot Studio oder Claude:
 
-In n8n stehen Ihnen zwei Wege offen:
+<AccordionGroup>
+  <Accordion title="1. Überfällige offene Posten zum Montagfrüh">
+    ```text
+    Prüfe für Klient 10001 alle offenen Forderungen, die heute mehr als 30 Tage überfällig sind.
+    Ordne sie nach Betrag absteigend, berechne die Gesamtsumme und erstelle eine knappe Übersicht für die Rückfrage beim Mandanten.
+    ```
+  </Accordion>
+  <Accordion title="2. Umsatz- und Kostenvergleich zum Vorjahr">
+    ```text
+    Lies für Klient 10001 die Saldenliste vom 01.01.2026 bis 31.10.2026 sowie den Vergleichszeitraum 01.01.2025 bis 31.10.2025.
+    Stelle die größten Abweichungen in den Erlös- und Aufwandskonten (Klasse 4 bis 7) in einer kompakten Tabelle gegenüber und markiere Ausreißer über 15 %.
+    ```
+  </Accordion>
+  <Accordion title="3. Plausibilitätscheck vor dem Monatsabschluss">
+    ```text
+    Hole die aktuelle Saldenliste für Klient 10001 (01.01.2026 bis 31.10.2026) und prüfe auf ungewöhnliche Salden auf Bestandskonten, Kassa, Verrechnungskonten und Durchläufern.
+    Liste maximal 5 konkrete Prüfpunkte mit Kontonummer und Saldo auf.
+    ```
+  </Accordion>
+  <Accordion title="4. Gesprächsvorbereitung für den Mandantentermin">
+    ```text
+    Bereite ein 1-Seiten-Briefing für meinen Termin mit Klient 10001 vor:
+    1. Entwicklung von Umsatz und Personal-/Materialaufwand laut Saldenliste 2026.
+    2. Offene Forderungen und Verbindlichkeiten über 14 Tage fällig.
+    3. Drei konkrete Fragen, die ich im Gespräch ansprechen sollte.
+    ```
+  </Accordion>
+  <Accordion title="5. Freigegebene Klienten nach Stichwort suchen">
+    ```text
+    Suche in den freigegebenen Klienten nach "Bau" und zeige mir Klientennummer und aktuelles Wirtschaftsjahr, bevor wir weitere Auswertungen abrufen.
+    ```
+  </Accordion>
+</AccordionGroup>
 
-- **MCP Client Node:** Direkte Verbindung zu `https://api.aktero.at/mcp` für AI-Agent-Workflows.
-- **HTTP Request Node (REST-API):** Erzeugen Sie unter [app.aktero.at/apps](https://app.aktero.at/apps) einen zeitlich begrenzten API-Schlüssel (z. B. für einen automatischen wöchentlichen OPOS-Check am Montagfrüh) und senden Sie ihn als `Authorization: Bearer akt_...` Header mit.
+<Warning>
+  KI-Ausgaben dienen der Vorbereitung und Zusammenfassung. Jede steuerliche Bewertung, Empfehlung und Buchung bleibt vollständig in der fachlichen Verantwortung der Kanzlei.
+</Warning>

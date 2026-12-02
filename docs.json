@@ -44,10 +44,11 @@
             ]
           },
           {
-            "group": "Kanzlei & Datenschutz",
+            "group": "Kanzlei, Rechte & Betrieb",
             "pages": [
               "hilfe/team-und-rechte",
-              "hilfe/sicherheit"
+              "hilfe/sicherheit",
+              "hilfe/fehlerbehebung"
             ]
           }
         ]
@@ -70,7 +71,9 @@
           {
             "group": "Grundlagen",
             "pages": [
-              "api-reference/einfuehrung"
+              "api-reference/einfuehrung",
+              "api-reference/authentifizierung",
+              "api-reference/fehler-und-limits"
             ]
           },
           {
@@ -88,6 +91,7 @@
         "items": [
           { "label": "Website", "href": "https://aktero.at" },
           { "label": "Web-App", "href": "https://app.aktero.at" },
+          { "label": "Systemstatus", "href": "https://status.aktero.at" },
           { "label": "Sicherheit", "href": "https://aktero.at/sicherheit" }
         ]
       },

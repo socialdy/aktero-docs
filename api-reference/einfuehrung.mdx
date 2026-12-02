@@ -1,9 +1,9 @@
 ---
 title: "REST-API Einführung"
-description: "Authentifizierung, Basis-URL, Rate-Limits und Fehlerformat (RFC 9457) der aktero REST-API."
+description: "Basis-URL, Datenkonventionen, Codebeispiele und Architektur der rein lesenden aktero REST-API für BMD NTCS."
 ---
 
-Neben dem MCP-Server bietet aktero eine einheitliche, rein lesende REST-API für eigene Auswertungen, Power-BI-Dashboards, n8n-Workflows und Kanzlei-Software.
+Neben dem MCP-Server bietet aktero eine einheitliche, rein lesende REST-API unter `/v1` für eigene Auswertungen, Power-BI-Dashboards, n8n-Workflows und Kanzlei- bzw. Branchensoftware.
 
 ## Basis-URL
 
@@ -11,20 +11,57 @@ Neben dem MCP-Server bietet aktero eine einheitliche, rein lesende REST-API für
 https://api.aktero.at
 ```
 
-## Authentifizierung
+Alle Antworten liefern `application/json` (UTF-8), alle Fehlermeldungen folgen dem Standard **RFC 9457** (`application/problem+json`).
 
-Erzeugen Sie unter [app.aktero.at/apps](https://app.aktero.at/apps) im Bereich **Eigene Programme** einen API-Schlüssel mit gewünschter Laufzeit (90 Tage, 180 Tage oder 1 Jahr), Endpunkt-Auswahl und optionaler Klienten-Beschränkung.
+## Schnelleinstieg mit Codebeispielen
 
-Senden Sie den Schlüssel bei jedem Aufruf im HTTP-Header mit:
+Im ersten Schritt fragen Sie mit `GET /v1/connections` die Anschluss-ID (`con_...`) der freigeschalteten Kanzlei ab und nutzen diese ID für alle weiteren Abfragen.
 
-```bash
-curl -H "Authorization: Bearer akt_ihr_schluessel" \
+<CodeGroup>
+```bash cURL
+# 1. Freigegebenen Anschluss abrufen
+curl -s -H "Authorization: Bearer akt_ihr_schluessel" \
   "https://api.aktero.at/v1/connections"
+
+# 2. Saldenliste für Klient 10001 lesen
+curl -s -H "Authorization: Bearer akt_ihr_schluessel" \
+  "https://api.aktero.at/v1/connections/con_ah595maf6uxvh9mn/clients/10001/balances?from=2026-01-01&to=2026-10-31"
 ```
 
-## Konventionen & Limits
+```typescript TypeScript
+const headers = { Authorization: `Bearer ${process.env.AKTERO_API_KEY}` };
 
-- **Antwortformat:** JSON (`UTF-8`), Beträge als Dezimalzahl, Datumsangaben nach ISO 8601 (`JJJJ-MM-TT`).
-- **Rate-Limit:** Maximal **60 Abfragen pro Minute** je Kanzlei. Bei Überschreitung antwortet das Gateway mit HTTP `429`.
-- **Fehlerformat:** Alle Fehler folgen dem Standard **RFC 9457** (`application/problem+json`) mit den Feldern `type`, `title`, `status` und `detail`.
-- **Protokollierung:** Jeder Aufruf erscheint unmittelbar im Aktivitätsprotokoll der Kanzlei.
+const connRes = await fetch("https://api.aktero.at/v1/connections", { headers });
+const { connections } = await connRes.json();
+const connectionId = connections[0].id;
+
+const opRes = await fetch(
+  `https://api.aktero.at/v1/connections/${connectionId}/clients/10001/open-items?olderThanDays=30`,
+  { headers },
+);
+const { items } = await opRes.json();
+console.log(items);
+```
+
+```python Python
+import os, requests
+
+headers = {"Authorization": f"Bearer {os.environ['AKTERO_API_KEY']}"}
+conn = requests.get("https://api.aktero.at/v1/connections", headers=headers).json()["connections"][0]
+
+balances = requests.get(
+    f"https://api.aktero.at/v1/connections/{conn['id']}/clients/10001/balances",
+    params={"from": "2026-01-01", "to": "2026-10-31"},
+    headers=headers,
+).json()
+print(balances["lines"])
+```
+</CodeGroup>
+
+## Datenkonventionen
+
+- **Beträge:** Immer als JSON-Dezimalzahl (`number`, z. B. `2480.5`), keine formatierten Strings mit Währungssymbol.
+- **Saldenlogik:** `balance = debit - credit` (Soll-Überschuss positiv, Haben-Überschuss negativ).
+- **Datumsangaben:** Durchgängig nach **ISO 8601** (`YYYY-MM-DD`, Zeitstempel in UTC mit `Z`).
+- **Klienten- und Kontonummern:** Immer als Text (`string`), damit führende Nullen erhalten bleiben.
+- **Kein Generalschlüssel:** Jede Kanzlei schaltet Anwendungen eigenständig in [app.aktero.at/apps](https://app.aktero.at/apps) frei und kann jede Freigabe sofort widerrufen.

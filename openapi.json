@@ -36,6 +36,13 @@
           "detail": { "type": "string", "example": "Diese Abfrage ist für die Freigabe nicht freigegeben." }
         }
       },
+      "Ping": {
+        "type": "object",
+        "properties": {
+          "time": { "type": "string", "format": "date-time", "example": "2026-12-02T08:15:00.000Z" },
+          "minAgentVersion": { "type": "string", "example": "1.0.0" }
+        }
+      },
       "Connection": {
         "type": "object",
         "properties": {
@@ -56,10 +63,10 @@
         "type": "object",
         "properties": {
           "account": { "type": "string", "example": "4000" },
-          "label": { "type": "string", "example": "Umsatzerlöse" },
+          "label": { "type": "string", "example": "Umsatzerlöse 20 %" },
           "debit": { "type": "number", "example": 0 },
-          "credit": { "type": "number", "example": 148200.5 },
-          "balance": { "type": "number", "example": -148200.5 }
+          "credit": { "type": "number", "example": 648200.5 },
+          "balance": { "type": "number", "example": -648200.5 }
         }
       },
       "OpenItem": {
@@ -76,11 +83,29 @@
     }
   },
   "paths": {
+    "/v1/ping": {
+      "get": {
+        "operationId": "pingGateway",
+        "summary": "Gateway-Status prüfen",
+        "description": "Unauthentifizierter Health-Check des aktero Gateways in Wien. Liefert Serverzeit (UTC) und die minimal erforderliche Windows-Dienst-Version.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Gateway erreichbar",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Ping" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/connections": {
       "get": {
         "operationId": "listConnections",
         "summary": "Anschlüsse abrufen",
-        "description": "Liefert den für diesen Zugang freigegebenen Kanzleianschluss inklusive aktuellem Verbindungsstatus.",
+        "description": "Liefert den für diesen Zugang freigegebenen Kanzleianschluss inklusive aktuellem Verbindungsstatus (online true/false).",
         "responses": {
           "200": {
             "description": "Liste der freigegebenen Anschlüsse",
@@ -116,13 +141,13 @@
             "in": "path",
             "required": true,
             "schema": { "type": "string", "example": "con_ah595maf6uxvh9mn" },
-            "description": "Anschluss-ID aus GET /v1/connections oder der Web-App."
+            "description": "Anschluss-ID aus GET /v1/connections."
           },
           {
             "name": "search",
             "in": "query",
             "required": false,
-            "schema": { "type": "string", "maxLength": 100 },
+            "schema": { "type": "string", "maxLength": 100, "example": "Bau" },
             "description": "Optionaler Suchbegriff nach Klientenname oder Nummer."
           }
         ],
@@ -143,12 +168,20 @@
               }
             }
           },
+          "401": {
+            "description": "Nicht angemeldet",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
           "403": {
-            "description": "Endpunkt für diese Freigabe oder Person nicht freigegeben",
+            "description": "Endpunkt clients.list nicht freigegeben",
             "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
           },
           "429": {
-            "description": "Rate-Limit von 60 Abfragen pro Minute und Kanzlei überschritten",
+            "description": "Rate-Limit von 60 Abfragen pro Minute überschritten",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
+          "503": {
+            "description": "Kanzleiserver aktuell offline",
             "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
           }
         }
@@ -208,8 +241,20 @@
               }
             }
           },
+          "400": {
+            "description": "Ungültige Parameter (z. B. Datumsformat)",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
           "403": {
             "description": "Klient oder Endpunkt balances.get nicht freigegeben",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
+          "429": {
+            "description": "Rate-Limit überschritten",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
+          "503": {
+            "description": "Kanzleiserver aktuell offline",
             "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
           }
         }
@@ -219,7 +264,7 @@
       "get": {
         "operationId": "listOpenItems",
         "summary": "Offene Posten lesen",
-        "description": "Liefert offene Forderungen und Verbindlichkeiten eines Klienten zu einem Stichtag, optional gefiltert nach Überfälligkeit in Tagen.",
+        "description": "Liefert offene Forderungen und Verbindlichkeiten eines Klienten zu einem Stichtag, optional gefiltert nach Überfälligkeit in Tagen. Benötigt den Endpunkt open_items.list.",
         "parameters": [
           {
             "name": "connection",
@@ -266,8 +311,20 @@
               }
             }
           },
+          "400": {
+            "description": "Ungültige Parameter",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
           "403": {
             "description": "Klient oder Endpunkt open_items.list nicht freigegeben",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
+          "429": {
+            "description": "Rate-Limit überschritten",
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
+          },
+          "503": {
+            "description": "Kanzleiserver aktuell offline",
             "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } }
           }
         }

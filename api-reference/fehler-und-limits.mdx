@@ -1,0 +1,33 @@
+---
+title: "Fehlercodes & Rate-Limits"
+description: "Vollständige Übersicht aller RFC 9457 Problem-Antworten, HTTP-Statuscodes und Rate-Limits der aktero API."
+---
+
+Alle Fehlerantworten der aktero REST-API verwenden den offenen Standard **RFC 9457** mit Content-Type `application/problem+json`:
+
+```json
+{
+  "type": "https://aktero.at/probleme/nicht-freigegeben",
+  "title": "Nicht freigegeben",
+  "status": 403,
+  "detail": "Diese Abfrage ist für die Freigabe nicht freigegeben. Die Kanzlei legt unter app.aktero.at fest, welche Abfragen und Klienten eine Freigabe umfasst."
+}
+```
+
+## HTTP-Statuscodes und Problem-Typen
+
+| HTTP | `type` (Slug) | Ursache | Empfohlene Maßnahme |
+|---|---|---|---|
+| `400` | `parameter-ungueltig` | Pflichtparameter fehlt, ungültiges Datum oder Klientennummer passt nicht zu `^[0-9]{1,8}$`. | Eingabeparameter prüfen und korrigieren. |
+| `401` | `nicht-angemeldet` | Fehlender, abgelaufener oder widerrufener Bearer-Token. | Neuen API-Schlüssel verwenden bzw. OAuth-Token erneuern. |
+| `403` | `nicht-freigegeben` | Endpunkt oder Klient ist weder am Mitarbeiterkonto noch an der App freigegeben. | Rechte durch die Kanzleileitung unter **Team** und **Apps** prüfen lassen. |
+| `404` | `anschluss-unbekannt` | Die angefragte `connection`-ID gehört nicht zur verwendeten Freigabe. | Anschluss-ID über `GET /v1/connections` abrufen. |
+| `429` | `zu-viele-abfragen` | Rate-Limit von 60 Abfragen je Minute und Kanzlei überschritten. | 60 Sekunden warten und mit Backoff wiederholen. |
+| `502` / `503` | `server-offline` | Der Windows-Dienst am Kanzleiserver ist aktuell nicht mit dem Gateway verbunden. | Verbindungsstatus unter `GET /v1/connections` (`online: false`) bzw. am Kanzleiserver prüfen. |
+| `504` | `zeitueberschreitung` | Die BMD-Datenbank am Kanzleiserver hat nicht rechtzeitig geantwortet. | Zeitraum eingrenzen und Anfrage mit Backoff wiederholen. |
+
+## Rate-Limits und Schutzmechanismen
+
+- **Standard-Limit:** Maximal **60 Abfragen pro Minute je Kanzlei** (über MCP und REST-API gemeinsam). Das schützt den lokalen BMD-Datenbankserver der Kanzlei vor Überlastung.
+- **Automatische Warnung bei Missbrauch:** Treten innerhalb einer Stunde **10 abgelehnte Abfragen** (`403` / `404`) auf, sendet das Gateway automatisch eine Sicherheitswarnung an die Kanzleileitung.
+- **Health-Check:** Der unauthentifizierte Endpunkt `GET https://api.aktero.at/v1/ping` zählt nicht gegen das Kanzlei-Limit und liefert die aktuelle Serverzeit sowie die minimale Agent-Version zurück.
